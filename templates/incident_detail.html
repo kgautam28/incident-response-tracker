@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}INC-{{ incident.id }} — {{ incident.title }}{% endblock %}
+{% block content %}
+<h1>INC-{{ incident.id }}: {{ incident.title }}</h1>
+
+<div class="grid-2">
+    <div class="card">
+        <h2>Details</h2>
+        <p><strong>Severity:</strong> <span class="badge {{ incident.severity|lower }}">{{ incident.severity }}</span></p>
+        <p><strong>Status:</strong>
+            <span class="badge
+                {% if incident.status == 'Open' %}status-open
+                {% elif incident.status == 'Triaged' %}status-triaged
+                {% elif incident.status == 'Mitigating' %}status-mitigating
+                {% elif incident.status == 'Resolved' %}status-resolved
+                {% else %}status-postmortem{% endif %}">
+                {{ incident.status }}
+            </span>
+        </p>
+        <p><strong>Owner:</strong> {{ incident.owner }}</p>
+        <p><strong>Affected Services:</strong> {{ incident.affected_services }}</p>
+        <p><strong>Customer Impact:</strong> {{ incident.customer_impact }}</p>
+        <p><strong>Detection:</strong> {{ incident.detection_method }}</p>
+        <p><strong>Created:</strong> {{ incident.created_at }}</p>
+        {% if incident.resolved_at %}
+        <p><strong>Resolved:</strong> {{ incident.resolved_at }}</p>
+        {% endif %}
+        <p style="margin-top: 1rem;"><strong>Description:</strong></p>
+        <p>{{ incident.description }}</p>
+
+        {% if incident.root_cause %}
+        <p style="margin-top: 1rem;"><strong>Root Cause:</strong></p>
+        <p>{{ incident.root_cause }}</p>
+        {% endif %}
+
+        {% if incident.postmortem_summary %}
+        <p style="margin-top: 1rem;"><strong>Postmortem Summary:</strong></p>
+        <p>{{ incident.postmortem_summary }}</p>
+        {% endif %}
+
+        <div style="margin-top: 1.5rem;">
+            <form method="POST" action="/incident/{{ incident.id }}/update-status" style="display: inline-flex; gap: 0.5rem; align-items: center;">
+                <select name="status" style="width: auto;">
+                    <option value="Open">Open</option>
+                    <option value="Triaged">Triaged</option>
+                    <option value="Mitigating">Mitigating</option>
+                    <option value="Resolved">Resolved</option>
+                    <option value="Postmortem Complete">Postmortem Complete</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Timeline</h2>
+        <div class="timeline">
+            {% for event in timeline %}
+            <div class="timeline-event">
+                <div class="timeline-time">{{ event.event_time[:16] }}</div>
+                <div class="timeline-type">{{ event.event_type }}</div>
+                <div>{{ event.description }}</div>
+                <div class="timeline-time">— {{ event.author }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #eee;">
+            <h3 style="margin-bottom: 0.75rem;">Add Timeline Event</h3>
+            <form method="POST" action="/incident/{{ incident.id }}/add-timeline">
+                <div class="form-group">
+                    <select name="event_type">
+                        <option value="Detection">Detection</option>
+                        <option value="Triage">Triage</option>
+                        <option value="Investigation">Investigation</option>
+                        <option value="Mitigation">Mitigation</option>
+                        <option value="Resolution">Resolution</option>
+                        <option value="Communication">Communication</option>
+                        <option value="Note">Note</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <input type="text" name="description" placeholder="What happened?" required>
+                </div>
+                <div class="form-group">
+                    <input type="text" name="author" placeholder="Your name" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Add Event</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="section" style="margin-top: 1.5rem;">
+    <div class="card">
+        <h2>Action Items</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Assignee</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Due Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for action in actions %}
+                <tr>
+                    <td>{{ action.title }}</td>
+                    <td>{{ action.assignee }}</td>
+                    <td><span class="badge {% if action.priority == 'P0' %}sev1{% elif action.priority == 'P1' %}sev2{% elif action.priority == 'P2' %}sev3{% else %}sev4{% endif %}">{{ action.priority }}</span></td>
+                    <td>{{ action.status }}</td>
+                    <td>{{ action.due_date }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #eee;">
+            <h3 style="margin-bottom: 0.75rem;">Add Action Item</h3>
+            <form method="POST" action="/incident/{{ incident.id }}/add-action" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 0.5rem; align-items: end;">
+                <div class="form-group"><label>Title</label><input type="text" name="title" required></div>
+                <div class="form-group"><label>Assignee</label><input type="text" name="assignee" required></div>
+                <div class="form-group"><label>Priority</label>
+                    <select name="priority"><option>P0</option><option>P1</option><option>P2</option><option>P3</option></select>
+                </div>
+                <div class="form-group"><label>Due Date</label><input type="date" name="due_date" required></div>
+                <button type="submit" class="btn btn-primary btn-sm" style="margin-bottom: 1rem;">Add</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Incident Response Tracker{% endblock %}
+{% block content %}
+<h1>Incident Dashboard</h1>
+
+<div class="kpi-grid">
+    <div class="card kpi">
+        <div class="kpi-value">{{ total }}</div>
+        <div class="kpi-label">Total Incidents</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-value" style="color: #e94560;">{{ open_count }}</div>
+        <div class="kpi-label">Open / Active</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-value" style="color: #2e7d32;">{{ resolved_count }}</div>
+        <div class="kpi-label">Resolved</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-value">{{ avg_mttr }}h</div>
+        <div class="kpi-label">Avg MTTR</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h2>Severity Breakdown</h2>
+        <canvas id="sevChart" height="200"></canvas>
+    </div>
+    <div class="card">
+        <h2>Monthly Trend</h2>
+        <canvas id="monthlyChart" height="200"></canvas>
+    </div>
+</div>
+
+<div class="section">
+    <div class="card">
+        <h2>All Incidents</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Owner</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inc in incidents %}
+                <tr>
+                    <td>INC-{{ inc.id }}</td>
+                    <td><a class="incident-link" href="/incident/{{ inc.id }}">{{ inc.title }}</a></td>
+                    <td><span class="badge {{ inc.severity|lower }}">{{ inc.severity }}</span></td>
+                    <td>
+                        <span class="badge
+                            {% if inc.status == 'Open' %}status-open
+                            {% elif inc.status == 'Triaged' %}status-triaged
+                            {% elif inc.status == 'Mitigating' %}status-mitigating
+                            {% elif inc.status == 'Resolved' %}status-resolved
+                            {% else %}status-postmortem{% endif %}">
+                            {{ inc.status }}
+                        </span>
+                    </td>
+                    <td>{{ inc.owner }}</td>
+                    <td>{{ inc.created_at[:16] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    new Chart(document.getElementById('sevChart'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ sev_counts.keys()|list|tojson }},
+            datasets: [{
+                data: {{ sev_counts.values()|list|tojson }},
+                backgroundColor: ['#c62828', '#e65100', '#f57f17', '#2e7d32']
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    new Chart(document.getElementById('monthlyChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ monthly.keys()|list|tojson }},
+            datasets: [{
+                label: 'Incidents',
+                data: {{ monthly.values()|list|tojson }},
+                backgroundColor: '#1a1a2e'
+            }]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+</script>
+{% endblock %}

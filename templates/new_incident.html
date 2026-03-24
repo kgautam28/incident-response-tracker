@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}New Incident{% endblock %}
+{% block content %}
+<h1>Create New Incident</h1>
+<div class="card" style="max-width: 700px;">
+    <form method="POST">
+        <div class="form-group">
+            <label>Title</label>
+            <input type="text" name="title" placeholder="Brief incident title" required>
+        </div>
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" placeholder="What is happening? What symptoms are observed?"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Severity</label>
+            <select name="severity" required>
+                <option value="SEV1">SEV1 — Critical / Full outage</option>
+                <option value="SEV2" selected>SEV2 — Major / Degraded service</option>
+                <option value="SEV3">SEV3 — Minor / Limited impact</option>
+                <option value="SEV4">SEV4 — Low / Cosmetic issue</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Incident Owner</label>
+            <input type="text" name="owner" placeholder="Who is leading the response?" required>
+        </div>
+        <div class="form-group">
+            <label>Affected Services</label>
+            <input type="text" name="affected_services" placeholder="e.g., payment-api, checkout-service">
+        </div>
+        <div class="form-group">
+            <label>Customer Impact</label>
+            <textarea name="customer_impact" placeholder="How are customers affected?"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Detection Method</label>
+            <select name="detection_method">
+                <option value="Automated alerting">Automated alerting</option>
+                <option value="Customer report">Customer report</option>
+                <option value="Internal QA">Internal QA</option>
+                <option value="Employee report">Employee report</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-danger">Create Incident</button>
+        <a href="/" class="btn btn-primary" style="margin-left: 0.5rem;">Cancel</a>
+    </form>
+</div>
+{% endblock %}

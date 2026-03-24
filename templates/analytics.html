@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Analytics — Incident Response Tracker{% endblock %}
+{% block content %}
+<h1>Incident Analytics</h1>
+
+<div class="kpi-grid">
+    <div class="card kpi">
+        <div class="kpi-value">{{ action_total }}</div>
+        <div class="kpi-label">Total Action Items</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-value" style="color: #2e7d32;">{{ action_done }}</div>
+        <div class="kpi-label">Completed</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-value" style="color: #e94560;">{{ action_open }}</div>
+        <div class="kpi-label">Open</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h2>Average MTTR by Severity</h2>
+        <canvas id="mttrChart" height="250"></canvas>
+    </div>
+    <div class="card">
+        <h2>Detection Method Breakdown</h2>
+        <canvas id="detectionChart" height="250"></canvas>
+    </div>
+</div>
+
+<script>
+    new Chart(document.getElementById('mttrChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ avg_mttr_by_sev.keys()|list|tojson }},
+            datasets: [{
+                label: 'Avg MTTR (hours)',
+                data: {{ avg_mttr_by_sev.values()|list|tojson }},
+                backgroundColor: ['#c62828', '#e65100', '#f57f17', '#2e7d32']
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true, title: { display: true, text: 'Hours' } } },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    new Chart(document.getElementById('detectionChart'), {
+        type: 'pie',
+        data: {
+            labels: {{ detection.keys()|list|tojson }},
+            datasets: [{
+                data: {{ detection.values()|list|tojson }},
+                backgroundColor: ['#1a1a2e', '#e94560', '#0f3460', '#16213e']
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+</script>
+{% endblock %}
